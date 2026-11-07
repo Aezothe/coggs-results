@@ -36,15 +36,13 @@ export function PersonResultsSection({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [results, course]);
 
-  function updateUrl(nextCourse: string, nextClass: string) {
-    const sp = new URLSearchParams();
-    if (nextCourse) sp.set("course", nextCourse);
-    if (nextClass) sp.set("class", nextClass);
-    startTransition(() => {
-      const qs = sp.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    });
-  }
+function updateUrl(nextCourse: string, nextClass: string) {
+  const sp = new URLSearchParams();
+  if (nextCourse) sp.set("course", nextCourse);
+  if (nextClass) sp.set("class", nextClass);
+  const qs = sp.toString();
+  window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
+}
 
   function onCourseChange(v: string) {
     setCourse(v);

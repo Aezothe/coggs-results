@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getServiceClient } from "@/lib/supabase/server";
 import { PersonStagePerformance } from "./PersonStagePerformance";
@@ -5,7 +6,8 @@ import { PersonRiderProfile } from "./PersonRiderProfile";
 import { PersonResultsSection } from "./PersonResultsSection";
 import { PersonTopTags } from "./PersonTopTags";
 
-export const dynamic = "force-dynamic";
+// Cache each rendered person page for an hour (replaces force-dynamic).
+export const revalidate = 3600;
 
 type Person = {
   id: string;
@@ -33,7 +35,11 @@ async function fetchPerson(id: string): Promise<Person | null> {
     .select("id, first_name, last_name")
     .eq("id", id)
     .maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Malformed IDs (e.g. not a valid UUID) should 404, not throw a 500.
+    if (error.code === "22P02") return null;
+    throw new Error(error.message);
+  }
   return (data as Person | null) ?? null;
 }
 
@@ -139,22 +145,32 @@ export default async function PersonPage({
         <h1 className="text-3xl font-bold text-page-foreground">
           {displayName}
         </h1>
-        {results.length > 0 && (() => {
-        const pair = mostCommon(
-          results.map((r) => ({
-            ...r,
-            combo: [r.course_name, r.class_name].filter(Boolean).join(" · ") || null,
-          })) as never,
-          "combo" as never,
-        );
-        return pair ? <p className="text-sm mt-1 text-page-muted">{pair}</p> : null;
-      })()}
+        {results.length > 0 &&
+          (() => {
+            const pair = mostCommon(
+              results.map((r) => ({
+                ...r,
+                combo:
+                  [r.course_name, r.class_name].filter(Boolean).join(" · ") ||
+                  null,
+              })) as never,
+              "combo" as never,
+            );
+            return pair ? (
+              <p className="text-sm mt-1 text-page-muted">{pair}</p>
+            ) : null;
+          })()}
       </header>
 
       <PersonRiderProfile personId={id} />
       <PersonTopTags personId={id} />
       <PersonStagePerformance personId={id} />
-      {results.length > 0 && <PersonResultsSection results={results} />}
+
+      {results.length > 0 && (
+        <Suspense fallback={null}>
+          <PersonResultsSection results={results} />
+        </Suspense>
+      )}
 
       {errorMsg && <p className="mb-4 text-danger">Error: {errorMsg}</p>}
       {!errorMsg && results.length === 0 && (

@@ -1,4 +1,5 @@
 import { getServiceClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
 
 const MIN_RIDES_FOR_BAR = 3;
 const MIN_RIDES_FOR_SLIDER = 6;
@@ -447,6 +448,24 @@ function buildAggregations(
   return { bars, sliders };
 }
 
+// Field-wide aggregation is identical for every rider, so compute it once
+// and cache it. Call revalidateTag("rider-profile") after importing results.
+const getFieldAggregations = unstable_cache(
+  async () => {
+    const d = await fetchAllData();
+    return buildAggregations(
+      d.stageRides,
+      d.splitRides,
+      d.categoriesByStage,
+      d.categoriesBySplitSegment,
+      d.categories,
+      d.stageLengthRank,
+    );
+  },
+  ["rider-profile-field-aggregations"],
+  { revalidate: 3600, tags: ["rider-profile"] },
+);
+
 // Compute average percentile + ride count for a category given the rider's data.
 // New riders prefer splits per category; non-new riders combine stage + splits.
 function categoryAvgAndRides(
@@ -776,22 +795,7 @@ export async function PersonRiderProfile({
   let dataPoints = 0;
 
   try {
-    const {
-      stageRides,
-      splitRides,
-      categoriesByStage,
-      categoriesBySplitSegment,
-      categories,
-      stageLengthRank,
-    } = await fetchAllData();
-    const result = buildAggregations(
-      stageRides,
-      splitRides,
-      categoriesByStage,
-      categoriesBySplitSegment,
-      categories,
-      stageLengthRank,
-    );
+    const result = await getFieldAggregations();
     allBars = result.bars;
     allSliders = result.sliders;
     dataPoints = totalDataPointsFor(allBars, personId);
@@ -811,10 +815,10 @@ export async function PersonRiderProfile({
   }
 
   // Unified threshold: anything below = new rider mode
-const sliderPoints = sliderDataPointsFor(allSliders, personId);
-const newRiderMode =
-  dataPoints < NEW_RIDER_DATA_THRESHOLD ||
-  sliderPoints < MIN_RIDES_FOR_SLIDER;
+  const sliderPoints = sliderDataPointsFor(allSliders, personId);
+  const newRiderMode =
+    dataPoints < NEW_RIDER_DATA_THRESHOLD ||
+    sliderPoints < MIN_RIDES_FOR_SLIDER;
 
   const bars = buildBarValues(allBars, personId, newRiderMode);
   const sliders = newRiderMode ? [] : buildSliderValues(allSliders, personId);
