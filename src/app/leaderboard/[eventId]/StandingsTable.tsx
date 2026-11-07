@@ -101,25 +101,20 @@ export function StandingsTable({
   eventId: string;
 }) {
   const router = useRouter();
-
   // isPending is true while a startTransition() navigation is in flight. Since
   // splits are now fetched server-side on demand (?splits=1), this is exactly
   // the window where the ~3,600-row split query is running.
   const [isPending, startTransition] = useTransition();
-
   const [course, setCourse] = useState(initialCourse);
   const [klass, setKlass] = useState(initialClass);
   const [showSplits, setShowSplits] = useState(initialShowSplits);
-
   // Tracks whether the in-flight transition was started by the splits toggle,
   // so the spinner appears on that button rather than on every navigation.
   const [splitsPending, setSplitsPending] = useState(false);
-
   // Un-timed splits (aid-station crossings) are shown by default; this toggle
   // lets the user hide them so only the timed race legs remain. Local state —
   // no URL persistence needed.
   const [showUntimed, setShowUntimed] = useState(true);
-
   const [selectedStageIds, setSelectedStageIds] = useState<string[]>(
     initialSelectedStageIds,
   );
@@ -136,7 +131,6 @@ export function StandingsTable({
   }, [isPending]);
 
   const classSelected = Boolean(klass);
-
   // Only the "turning splits on" direction actually waits on a query; turning
   // them off returns instantly from cache. Gate the spinner accordingly.
   const awaitingSplits = isPending && splitsPending && showSplits;
@@ -851,6 +845,7 @@ export function StandingsTable({
                           {row.person_id ? (
                             <Link
                               href={`/person/${row.person_id}`}
+                              prefetch={false}
                               className="text-surface-foreground hover:underline"
                             >
                               {row.first_name} {row.last_name}
