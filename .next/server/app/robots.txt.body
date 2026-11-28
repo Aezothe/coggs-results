@@ -1,0 +1,12 @@
+User-Agent: *
+Allow: /
+Disallow: /person/
+Disallow: /stages/
+Disallow: /terrain/
+
+User-Agent: GPTBot
+User-Agent: ClaudeBot
+User-Agent: CCBot
+User-Agent: Bytespider
+Disallow: /
+

@@ -1,0 +1,3 @@
+module.exports=[64243,a=>{"use strict";var b=a.i(7997),c=a.i(7035);a.s(["default",0,function(){return(0,b.jsxs)(c.SkeletonPage,{children:[(0,b.jsx)(c.SkeletonSection,{titleWidth:"w-32"}),(0,b.jsx)(c.SkeletonChart,{}),(0,b.jsx)(c.SkeletonTable,{rows:8}),(0,b.jsx)(c.SkeletonSection,{titleWidth:"w-40"})]})}])},74312,a=>{a.n(a.i(64243))}];
+
+//# sourceMappingURL=src_app_person_%5Bid%5D_loading_tsx_15o6n5d._.js.map

@@ -1,0 +1,3 @@
+{
+  "/stages/[stageId]/page": "app/stages/[stageId]/page.js"
+}

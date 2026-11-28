@@ -1,0 +1,19 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/feedback/route": "app/api/feedback/route.js",
+  "/api/webhook/route": "app/api/webhook/route.js",
+  "/events/[eventId]/registrations/page": "app/events/[eventId]/registrations/page.js",
+  "/events/page": "app/events/page.js",
+  "/icon.svg/route": "app/icon.svg/route.js",
+  "/leaderboard/[eventId]/page": "app/leaderboard/[eventId]/page.js",
+  "/opengraph-image.png/route": "app/opengraph-image.png/route.js",
+  "/page": "app/page.js",
+  "/people/page": "app/people/page.js",
+  "/person/[id]/page": "app/person/[id]/page.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
+  "/stages/[stageId]/page": "app/stages/[stageId]/page.js",
+  "/stages/page": "app/stages/page.js",
+  "/terrain/[tagId]/page": "app/terrain/[tagId]/page.js",
+  "/terrain/page": "app/terrain/page.js"
+}
