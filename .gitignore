@@ -1,4 +1,5 @@
 # Next.js build output
+.next/
 web/.next/
 web/out/
 web/build/
@@ -29,4 +30,5 @@ Thumbs.db
 
 # TypeScript build info
 *.tsbuildinfo
+next-env.d.ts
 web/next-env.d.ts
